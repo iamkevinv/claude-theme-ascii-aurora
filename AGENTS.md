@@ -27,20 +27,23 @@ node scripts/check-design.mjs
 ```
 
 ```bash
-npx -p typescript tsc -p .
+tsc -p .
 ```
 
 - **Validate with Claude Code 2.1.331 or later.** Earlier versions wrongly
   warn that the `Backdrop` hook never runs. Check with `claude --version`.
-- **The type-check** needs TypeScript 5.4 or later, and the API types in
-  `.claude-plugin/types/`. Claude Code writes those each time it loads the
-  plugin from your folder, and they aren't committed.
+- **The type-check** needs TypeScript 5.4 or later (see
+  [typescriptlang.org](https://www.typescriptlang.org/download/) for how to
+  install it), and the API types in `.claude-plugin/types/`. Claude Code
+  writes those each time it loads the plugin from your folder, and they
+  aren't committed.
 - **Before a release,** also run
   `claude plugin validate . --profile directory --strict`. It applies the
   plugin directory's checks.
 - **Looking at your change:** `node scripts/preview-scene.mjs` writes the
-  still sky to `preview/scene.svg`, and `node scripts/make-icon.mjs` redraws
-  the icon. To see the real thing, install the plugin from this folder (see
+  still sky to `preview/scene.svg`. `node scripts/make-icon.mjs` draws the
+  icon to `preview/listing.png`; to change the plugin's icon, copy that over
+  the one in `.claude-plugin`. To see the real thing, install the plugin from this folder (see
   the README's "Working on it") and run `/reload-plugins` in the desktop app.
   Look in both light and dark mode.
 
@@ -51,11 +54,25 @@ These aren't obvious from the code, and breaking them fails quietly.
 - **Colours live in the code and in DESIGN.md together.**
   - The app's colours are in `hooks/palette.js`, and the sky's are in
     `hooks/scene.js`.
-  - Change one, then update DESIGN.md's tokens and any text that names it,
-    and run `node scripts/check-design.mjs`.
-- **Never edit `hooks/make-colors.js` or `hooks/make-colors.d.ts`.** They're
-  copied from Claude Code's plugin-authoring skill, and not ours to license.
-  Copy them again when Claude Code updates them.
+  - After changing `palette.js`, run `node scripts/build-theme.mjs`. It
+    rebuilds `hooks/theme-colors.js`, the full set of colours the mod ships.
+    Never edit that file by hand.
+  - Then update DESIGN.md's tokens and any text that names the colour, and
+    run `node scripts/check-design.mjs`. It also fails if `theme-colors.js`
+    is out of date.
+- **Never edit `scripts/make-colors.js` or `scripts/make-colors.d.ts`.**
+  - They're copied from Claude Code's plugin-authoring skill, and not ours to
+    license. Copy them again when Claude Code updates them.
+  - Keep them out of `hooks/`. The mod must not import them: the plugin
+    directory refuses a mod that holds `make-colors.js`'s long encoded
+    string, so the colours are built ahead of time instead.
+- **Don't name a bundled image or font in code or settings.** The plugin
+  directory refuses a plugin whose scripts name one, and holds one whose docs
+  write one's path in backticks. Show images in Markdown with `![]()`.
+- **Don't read anything from the user's environment.** The directory treats
+  an environment variable read as using a credential from the user's machine.
+- **Don't declare your own `$`, `on` or `next`.** The directory reserves them
+  for the engine, the hook registrar and a hook's third parameter.
 - **Keep each curtain inside its hues.**
   - The shader tells the three curtains apart by colour: main 115° to 178°,
     ribbon 182° to 238°, veil 242° to 345°.

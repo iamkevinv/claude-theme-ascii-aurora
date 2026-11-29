@@ -10,17 +10,19 @@ import type {
   Timer,
 } from 'claude-code'
 
-import { makeColors } from './make-colors.js'
-import { MESSAGES, THEME, USER_MESSAGE_GLOW } from './palette.js'
+import { MESSAGES, USER_MESSAGE_GLOW } from './palette.js'
 import { auroraScene } from './scene.js'
 import { localTimeZone, shouldSnow } from './season.js'
+import { PROBLEMS, THEME_COLORS } from './theme-colors.js'
 
 // ASCII aurora, by night and by day. In dark mode a polar night: surfaces
 // deep blue-black, text icy mint. In light mode a daytime aurora sky:
 // surfaces pale periwinkle, text deep indigo. Either way the five roles are
-// the aurora's own colours. The colours themselves are in palette.js, and
-// DESIGN.md describes them.
-const { theme, problems } = makeColors(THEME)
+// the aurora's own colours. The colours themselves are in palette.js,
+// theme-colors.js is the full set built from them ahead of time
+// (scripts/build-theme.mjs), and DESIGN.md describes them.
+const theme = THEME_COLORS
+const problems = PROBLEMS
 
 // The four message colours, by mode, which `style` names below so the
 // messages follow light and dark.
@@ -317,17 +319,17 @@ function isChristmas(ms: number): boolean {
   return day.getMonth() === 11 && (day.getDate() === 24 || day.getDate() === 25)
 }
 
-// `on` is the calendar's say; `override` is the person's, from
+// `calendar` is the calendar's say; `override` is the person's, from
 // /ascii-aurora-christmas, and stands for the rest of the session.
 const christmas = {
-  on: false,
+  calendar: false,
   override: undefined as boolean | undefined,
   timer: undefined as Timer | undefined,
 }
 
 // Whether the pines wear their lights right now.
 function lightsUp(): boolean {
-  return christmas.override ?? christmas.on
+  return christmas.override ?? christmas.calendar
 }
 
 // Whether it snows this session: decided once, as the session starts. In
@@ -349,9 +351,9 @@ async function now($: EngineInterface): Promise<number | undefined> {
 // person has said otherwise this session.
 async function checkChristmas($: EngineInterface) {
   const ms = await now($)
-  const on = ms !== undefined && isChristmas(ms)
-  if (on !== christmas.on) {
-    christmas.on = on
+  const due = ms !== undefined && isChristmas(ms)
+  if (due !== christmas.calendar) {
+    christmas.calendar = due
     if (christmas.override === undefined) {
       $.ui.invalidate('ui.render')
     }
@@ -405,7 +407,7 @@ export const register: Register = on => {
 
     // Look at the calendar now, and every 10 minutes, so the lights go up
     // and come down around midnight.
-    christmas.on = startedAt !== undefined && isChristmas(startedAt)
+    christmas.calendar = startedAt !== undefined && isChristmas(startedAt)
     christmas.override = undefined
     christmas.timer?.cancel()
     try {

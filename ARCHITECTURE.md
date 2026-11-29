@@ -13,9 +13,9 @@ editors ignore themes.
 ```
 hooks/hooks.json ──> hooks/register.tsx ── the mod: hooks, theme, sound, commands
                          │
-                         ├── hooks/palette.js      the app's colours, as data
-                         ├── hooks/make-colors.js  turns them into a full theme (Anthropic's, copied)
-                         ├── hooks/season.js       cold months from the time zone
+                         ├── hooks/palette.js       the app's colours, as data
+                         ├── hooks/theme-colors.js  the full theme built from them, ahead of time
+                         ├── hooks/season.js        cold months from the time zone
                          └── hooks/scene.js        the still ASCII sky, as SVG
                                    │
                                    └── drawn under hooks/aurora-sky.ts, the GPU shader that moves it
@@ -25,11 +25,17 @@ hooks/hooks.json ──> hooks/register.tsx ── the mod: hooks, theme, sound,
 | --- | --- |
 | `hooks/register.tsx` | Sets the theme (colours, message styles, sound, backdrop), registers the three commands, adds the wind row to the right-click menu, rolls for snow, watches the calendar, and draws the backdrop |
 | `hooks/palette.js` | The roles, surfaces, text and message colours for both modes |
-| `hooks/make-colors.js` | Builds every named colour the app uses from a few, and checks contrast. Copied unchanged from Claude Code's plugin-authoring skill |
+| `hooks/theme-colors.js` | Every named colour the app uses, for both modes, built from `palette.js` ahead of time. Generated: don't edit it |
+| `scripts/build-theme.mjs` | Builds `theme-colors.js` with `scripts/make-colors.js`, which works out every named colour from a few and checks contrast. `make-colors.js` is copied unchanged from Claude Code's plugin-authoring skill |
 | `hooks/scene.js` | Draws the sky as one SVG: curtains, stars, mountains, pines, and optionally Christmas lights and snow caps |
 | `hooks/aurora-sky.ts` | Redraws that SVG every frame on the GPU, moving the curtains and twinkling the lights |
 | `hooks/season.js` | Works out the hemisphere from the time zone, and whether it's a cold month |
-| `scripts/check-design.mjs` | Checks DESIGN.md's colours against the code |
+| `scripts/check-design.mjs` | Checks DESIGN.md's colours against the code, and that `theme-colors.js` is current |
+
+The colours are built ahead of time, not when the mod loads, so the mod
+doesn't ship `make-colors.js`. The plugin directory refuses a mod holding
+that file, because one of its strings is long enough to look like encoded
+data.
 
 ## A session, start to finish
 
@@ -141,8 +147,8 @@ to be a finished scene by itself.
 
 The theme sets no colour scheme of its own: it follows the app's.
 
-- **Colours:** `palette.js` gives both modes, and `make-colors.js` works out
-  the rest for each.
+- **Colours:** `palette.js` gives both modes, and `theme-colors.js` holds the
+  rest for each, worked out by `make-colors.js` when it was built.
 - **Messages:** the four message colours are set per mode, and the styles
   name them, so the messages follow the mode.
 - **The sky:** the SVG's style switches on the app's mode.
@@ -216,6 +222,7 @@ tries them again by accident.
 | Mid-green pines by day | At the slate ground's own brightness, they vanished | Deep evergreen `#0f2a1a`: visible, and far too dark to pass for a bulb |
 | A constant low drone | It never let up | An occasional low note answering the bells |
 | Reading the date without a guard | Where there was no clock it threw, and the session start never set the theme | `now()`, which answers "unknown" instead |
+| Building the colours when the mod loads, with `make-colors.js` | The plugin directory refuses a mod holding that file: one of its strings is long enough to look like encoded data | Built ahead of time into `hooks/theme-colors.js` by `scripts/build-theme.mjs` |
 
 To try an experiment tag, see the README's
 [Experiments](README.md#working-on-it) note.
@@ -229,11 +236,16 @@ To try an experiment tag, see the README's
     stand-in answers `{ value }`.
   - Tests can't read files, so the DESIGN.md check runs under Node instead:
     `node scripts/check-design.mjs`.
+- **`node scripts/build-theme.mjs`** rebuilds `hooks/theme-colors.js` after a
+  colour changes in `palette.js`.
 - **`claude plugin validate .`** checks the manifests and hooks, and prices
   the shader. Use Claude Code 2.1.331 or later; earlier versions wrongly warn
   that the `Backdrop` hook never runs.
 - **`node scripts/preview-scene.mjs`** writes the still sky to
   `preview/scene.svg`.
-- **`node scripts/make-icon.mjs`** redraws the plugin's icon.
+- **`node scripts/make-icon.mjs`** draws the plugin's icon into `preview/`.
+  Copy it over the icon in `.claude-plugin` to change it. The script doesn't
+  write there itself, because the plugin directory refuses a plugin whose
+  scripts name one of its images.
 
 `preview/` is for local experiments and isn't committed.

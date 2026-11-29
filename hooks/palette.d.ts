@@ -1,4 +1,4 @@
-import type { makeColors } from './make-colors.js'
+import type { makeColors } from '../scripts/make-colors.js'
 
 type Hex = `#${string}`
 

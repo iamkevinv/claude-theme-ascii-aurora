@@ -225,7 +225,7 @@ the tokens above are the exact values, and the sections below say how to use
 them. How the theme is built, and why, is in `@ARCHITECTURE.md`.
 
 The colour tokens are the code's own. `node scripts/check-design.mjs` checks
-every one against `hooks/palette.js`, `hooks/make-colors.js` and
+every one against `hooks/palette.js`, `scripts/make-colors.js` and
 `hooks/scene.js`, and fails when they drift apart. Change a colour in the code
 and here together.
 

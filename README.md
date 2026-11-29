@@ -179,6 +179,19 @@ fetches nothing.
   no audio files and no downloads.
 - **The sky** is drawn from the theme's own files, by the app.
 
+### What the theme hooks into
+
+The theme is a Claude Code mod: code that Claude Code runs at a few points.
+It hooks only these, and changes nothing else:
+
+- **Session start:** sets the theme (colours, message styles, sound and the
+  sky), rolls for snow, and starts the 10-minute Christmas check.
+- **Its own three commands:** it answers `/ascii-aurora-snow`,
+  `/ascii-aurora-christmas` and `/ascii-aurora-wind`, and no other command.
+  It sees nothing of other commands.
+- **The right-click menu** on the conversation: it adds the wind row.
+- **The backdrop:** it draws the sky behind the conversation.
+
 ## Files
 
 | File | What it holds |
@@ -192,10 +205,12 @@ fetches nothing.
 | `hooks/scene.js` | Generates the still ASCII sky as one SVG, night and day, with the optional Christmas lights and snow caps. It's seeded, so the sky is the same every time |
 | `hooks/aurora-sky.ts` | The GPU shader that animates the sky in the desktop app. `claude plugin validate .` prints its cost |
 | `hooks/season.js` | Works out the cold months from the time zone and the month |
-| `hooks/make-colors.js` | Turns a few colours into a full palette. It's copied from Claude Code's plugin-authoring skill, with `make-colors.d.ts`: don't edit them, and copy them again when Claude Code updates. They aren't covered by this repository's licence |
+| `hooks/theme-colors.js` | The theme's full set of colours, built from `palette.js` by `scripts/build-theme.mjs`. Don't edit it by hand |
+| `scripts/build-theme.mjs` | Rebuilds `hooks/theme-colors.js` after a colour changes in `palette.js` |
+| `scripts/make-colors.js` | Turns a few colours into a full palette, for `build-theme.mjs`. It's copied from Claude Code's plugin-authoring skill, with `make-colors.d.ts`: don't edit them, and copy them again when Claude Code updates. They aren't covered by this repository's licence |
 | `hooks/*.test.ts(x)` | Tests, run with `claude plugin test` |
 | `scripts/preview-scene.mjs` | Writes `preview/scene.svg`, for tuning the sky in a browser |
-| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it as a 1024 px PNG with headless Chrome |
+| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it as a 1024 px PNG in `preview/`, with headless Chrome |
 | `scripts/check-design.mjs` | Checks that every colour in `DESIGN.md` is the code's own |
 | `DESIGN.md` | The look, as design tokens and guidance, in [Google's DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) |
 | `ARCHITECTURE.md` | How it's built, and the approaches tried and dropped |
@@ -305,6 +320,6 @@ free to share and adapt it for non-commercial purposes, as long as you give
 credit and share your changes under the same licence. The full text is in
 [LICENSE](LICENSE).
 
-`hooks/make-colors.js` and `hooks/make-colors.d.ts` are copied from Claude
+`scripts/make-colors.js` and `scripts/make-colors.d.ts` are copied from Claude
 Code's plugin-authoring skill, by Anthropic, and aren't covered by this
 licence.

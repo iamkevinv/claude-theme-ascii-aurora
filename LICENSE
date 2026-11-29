@@ -6,8 +6,8 @@ Attribution-NonCommercial-ShareAlike 4.0 International License
 (CC BY-NC-SA 4.0), whose full text follows. A summary is at
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-Not covered by this licence: hooks/make-colors.js and
-hooks/make-colors.d.ts are copied unchanged from the plugin-authoring
+Not covered by this licence: scripts/make-colors.js and
+scripts/make-colors.d.ts are copied unchanged from the plugin-authoring
 skill in Anthropic's Claude Code. They are not the licensor's work, and
 this licence doesn't apply to them.
 

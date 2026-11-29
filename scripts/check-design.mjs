@@ -2,17 +2,20 @@
 // drift apart. Run from the project folder:
 //   node scripts/check-design.mjs
 // It exits 1, listing each difference, when a colour in DESIGN.md's tokens
-// is missing, differs from the code, or names nothing in it. With --print
+// is missing, differs from the code, or names nothing in it, or when
+// hooks/theme-colors.js is out of date with hooks/palette.js. With --print
 // it prints the colours as the code has them, as DESIGN.md's YAML.
 //
-// The colours come from hooks/palette.js (the app's colours), make-colors.js
-// (the named colours they resolve to in each mode) and scene.js (the sky).
+// The colours come from hooks/palette.js (the app's colours),
+// scripts/make-colors.js (the named colours they resolve to in each mode) and
+// hooks/scene.js (the sky).
 // `claude plugin test` can't read files, so this runs under Node instead.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { makeColors } from '../hooks/make-colors.js'
+import { THEME_FILE, themeModule } from './build-theme.mjs'
+import { makeColors } from './make-colors.js'
 import { MESSAGES, THEME, USER_MESSAGE_GLOW } from '../hooks/palette.js'
 import { BULBS, STAR, STAR_TINTS, auroraScene } from '../hooks/scene.js'
 
@@ -24,7 +27,7 @@ const MODES = ['light', 'dark']
 // The named colours the theme's styles use, resolved per mode through
 // make-colors.js's own graph (a name maps to a stop, or a light and a dark one).
 const NAMED = ['text-accent', 'fill-accent', 'fill-pro', 'border-accent', 'border-pro']
-const graph = readFileSync(join(root, 'hooks', 'make-colors.js'), 'utf8')
+const graph = readFileSync(join(root, 'scripts', 'make-colors.js'), 'utf8')
 const { theme } = makeColors(THEME)
 
 function resolve(name, mode) {
@@ -174,6 +177,11 @@ for (const [path, value] of flatten(tokens)) {
   }
 }
 
+// The built colours the mod ships must be current with palette.js.
+if (readFileSync(THEME_FILE, 'utf8') !== themeModule()) {
+  problems.push('hooks/theme-colors.js is out of date with hooks/palette.js: run node scripts/build-theme.mjs')
+}
+
 // Colours named in the prose must be the code's too.
 const known = new Set(Object.values(want).map(v => String(v).toLowerCase()))
 for (const [hex] of design.slice(front[0].length).matchAll(/#[0-9a-f]{6}(?:[0-9a-f]{2})?\b/gi)) {
@@ -184,4 +192,4 @@ if (problems.length > 0) {
   console.error(`DESIGN.md is out of step with the code:\n${[...new Set(problems)].map(p => `  - ${p}`).join('\n')}`)
   process.exit(1)
 }
-console.log(`DESIGN.md matches the code: ${Object.keys(want).length} colours checked.`)
+console.log(`DESIGN.md matches the code: ${Object.keys(want).length} colours checked, and hooks/theme-colors.js is current.`)
