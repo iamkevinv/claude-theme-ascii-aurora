@@ -132,7 +132,8 @@ test('the right-click menu offers the other wind mode', async ($, on) => {
     plugin: 'ascii-aurora-theme',
     surface: 'desktop',
     component: 'ContextMenu',
-    props: { link: { href: 'https://example.com' } },
+    // Any link will do: the menu only checks that the click was on one.
+    props: { link: { href: '#sky' } },
   })
   expect(await onLink.find({ type: 'Button', key: 'wind' })).toBeUndefined()
   await onLink.unmount()
