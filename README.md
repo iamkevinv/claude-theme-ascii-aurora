@@ -164,13 +164,28 @@ another plugin's.
 You can also switch the wind by right-clicking an empty part of the
 conversation and choosing **Wind: make it gusty / steady**.
 
+## Privacy
+
+The theme runs entirely on your computer. It sends nothing anywhere and
+fetches nothing.
+
+- **Time zone and date:** it reads your computer's time zone and the date for
+  the seasonal effects. The time zone and month decide whether snow can fall,
+  and the date decides when the Christmas lights go up on 24 and 25 December.
+  Neither leaves your computer.
+- **Your wind setting:** it remembers one thing, steady or gusty wind, in
+  Claude Code's own storage for the plugin, on your computer.
+- **Sound** is made by the Claude app from the notes the theme describes, with
+  no audio files and no downloads.
+- **The sky** is drawn from the theme's own files, by the app.
+
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `.claude-plugin/plugin.json` | The mod's name, version, description, author and licence |
 | `.claude-plugin/marketplace.json` | Makes this repository a marketplace, so it installs with one line |
-| `.claude-plugin/icon.png` | The plugin's icon, made by `scripts/make-icon.mjs` |
+| The icon, in `.claude-plugin/` | The plugin's icon, made by `scripts/make-icon.mjs` |
 | `hooks/hooks.json` | Points Claude Code at `register.tsx` |
 | `hooks/register.tsx` | Message styles, sound and wind modes, the three commands, the right-click item, the snow roll, the Christmas check, and the backdrop |
 | `hooks/palette.js` | The app's colours for both modes: roles, surfaces, text and messages |
@@ -180,7 +195,7 @@ conversation and choosing **Wind: make it gusty / steady**.
 | `hooks/make-colors.js` | Turns a few colours into a full palette. It's copied from Claude Code's plugin-authoring skill, with `make-colors.d.ts`: don't edit them, and copy them again when Claude Code updates. They aren't covered by this repository's licence |
 | `hooks/*.test.ts(x)` | Tests, run with `claude plugin test` |
 | `scripts/preview-scene.mjs` | Writes `preview/scene.svg`, for tuning the sky in a browser |
-| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it to `.claude-plugin/icon.png` with headless Chrome |
+| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it as a 1024 px PNG with headless Chrome |
 | `scripts/check-design.mjs` | Checks that every colour in `DESIGN.md` is the code's own |
 | `DESIGN.md` | The look, as design tokens and guidance, in [Google's DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) |
 | `ARCHITECTURE.md` | How it's built, and the approaches tried and dropped |
