@@ -6,7 +6,7 @@ ASCII Aurora is a theme for the Claude desktop app, built as a Claude Code mod
 - [README.md](README.md): what the theme does, its commands, and how to
   install it.
 - [DESIGN.md](DESIGN.md): the look, as design tokens and guidance, in
-  [Google's DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md).
+  Google's DESIGN.md format (DESIGN.md links to its spec).
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it's built, and the approaches
   already tried and dropped.
 
@@ -32,9 +32,9 @@ tsc -p .
 
 - **Validate with Claude Code 2.1.331 or later.** Earlier versions wrongly
   warn that the `Backdrop` hook never runs. Check with `claude --version`.
-- **The type-check** needs TypeScript 5.4 or later (see
-  [typescriptlang.org](https://www.typescriptlang.org/download/) for how to
-  install it), and the API types in `.claude-plugin/types/`. Claude Code
+- **The type-check** needs TypeScript 5.4 or later (its own site,
+  typescriptlang.org, says how to install it), and the API types in
+  `.claude-plugin/types/`. Claude Code
   writes those each time it loads the plugin from your folder, and they
   aren't committed.
 - **Before a release,** also run
@@ -69,14 +69,16 @@ These aren't obvious from the code, and breaking them fails quietly.
 - **Don't name a bundled image or font in code or settings.** The plugin
   directory refuses a plugin whose scripts name one, and holds one whose docs
   write one's path in backticks. Show images in Markdown with `![]()`.
-- **Keep web addresses out of code, tests included.**
-  - The plugin directory pairs any `http` or `https` address in the plugin's
-    code with anything it reads as a key, and refuses the pair as a
+- **Keep web addresses out of code and this file, tests included.**
+  - The plugin directory pairs any web address it finds in the plugin's
+    files with anything it reads as a key, and refuses the pair as a
     credential leaving the user's machine.
   - It reads keys loosely: the colour "tokens" in `scripts/make-colors.js`
-    count. A dummy example.com address in a test was enough to trip it.
-  - In a test, use a local value such as `#sky`. The SVG namespace in the
-    sky's and the icon's markup has to stay.
+    count. A dummy example.com address in a test was enough to trip it, and
+    so was this file merely naming the web's address scheme.
+  - In a test, use a local value such as `#sky`. In this file, name a site
+    by its domain and leave out the link. The SVG namespace in the sky's and
+    the icon's markup has to stay.
 - **An image can trip the shell-command check by chance.** The directory
   reads the printable bytes of images, and compressed data sometimes spells
   a PowerShell run command or a quoted shell name, which it flags as a
