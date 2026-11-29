@@ -69,8 +69,19 @@ These aren't obvious from the code, and breaking them fails quietly.
 - **Don't name a bundled image or font in code or settings.** The plugin
   directory refuses a plugin whose scripts name one, and holds one whose docs
   write one's path in backticks. Show images in Markdown with `![]()`.
-- **Don't read anything from the user's environment.** The directory treats
-  an environment variable read as using a credential from the user's machine.
+- **Keep web addresses out of code, tests included.**
+  - The plugin directory pairs any `http` or `https` address in the plugin's
+    code with anything it reads as a key, and refuses the pair as a
+    credential leaving the user's machine.
+  - It reads keys loosely: the colour "tokens" in `scripts/make-colors.js`
+    count. A dummy example.com address in a test was enough to trip it.
+  - In a test, use a local value such as `#sky`. The SVG namespace in the
+    sky's and the icon's markup has to stay.
+- **An image can trip the shell-command check by chance.** The directory
+  reads the printable bytes of images, and compressed data sometimes spells
+  a PowerShell run command or a quoted shell name, which it flags as a
+  download-and-run command. If it names an image, re-encode it (decode it,
+  then encode it again at a slightly different quality) and validate again.
 - **Don't declare your own `$`, `on` or `next`.** The directory reserves them
   for the engine, the hook registrar and a hook's third parameter.
 - **Keep each curtain inside its hues.**
