@@ -1,10 +1,12 @@
 // palette.js: the theme's colours for the app itself, as plain data.
 //
-// register.tsx builds the theme from these, and scripts/check-design.mjs
-// reads them to check that DESIGN.md says the same. Change a colour here,
-// then update DESIGN.md to match. The sky's colours live in scene.js.
+// scripts/build-theme.mjs builds the theme's full set of colours from these
+// into theme-colors.js, which register.tsx uses, and
+// scripts/check-design.mjs checks that DESIGN.md says the same. Change a
+// colour here, run build-theme.mjs, then update DESIGN.md to match. The
+// sky's colours live in scene.js.
 
-// The colours makeColors (make-colors.js) builds the theme from. The five
+// The colours makeColors (scripts/make-colors.js) builds the theme from. The five
 // roles are the aurora's own colours, so code comes out in them: keywords
 // teal, strings green, literals violet, names magenta, variables gold.
 export const THEME = {

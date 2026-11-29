@@ -2,10 +2,11 @@
 // streaking across a square, inside the frame the theme draws around your
 // messages (teal lines, violet crosses at the corners). Run from the project
 // folder:
-//   node scripts/make-icon.mjs
-// It writes preview/icon.svg, then renders .claude-plugin/icon.png at
-// 1024 px with headless Chrome. Set CHROME to Chrome's path if it isn't in
-// the usual place on a Mac. It's seeded, so the icon is the same every time.
+//   node scripts/make-icon.mjs [path to Chrome]
+// It writes preview/listing.svg, then renders it to preview/listing.png at
+// 1024 px with headless Chrome. Give Chrome's path if it isn't in the
+// usual place on a Mac. To change the plugin's icon, copy the PNG over the
+// one in .claude-plugin. It's seeded, so the icon is the same every time.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -137,21 +138,22 @@ export function iconSvg() {
 }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const chrome = process.argv[2] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 mkdirSync(join(root, 'preview'), { recursive: true })
-const svgPath = join(root, 'preview', 'icon.svg')
+const svgPath = join(root, 'preview', 'listing.svg')
+const pngPath = join(root, 'preview', 'listing.png')
 writeFileSync(svgPath, iconSvg())
-console.log('preview/icon.svg written')
+console.log('preview/listing.svg written')
 
 const profile = mkdtempSync(join(tmpdir(), 'aurora-icon-'))
 try {
   execFileSync(chrome, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
     `--user-data-dir=${profile}`, `--window-size=${SIZE},${SIZE}`,
-    `--screenshot=${join(root, '.claude-plugin', 'icon.png')}`, pathToFileURL(svgPath).href,
+    `--screenshot=${pngPath}`, pathToFileURL(svgPath).href,
   ], { stdio: 'ignore' })
-  console.log(`.claude-plugin/icon.png written: ${SIZE} x ${SIZE}`)
+  console.log(`preview/listing.png written: ${SIZE} x ${SIZE}. To use it, copy it over the plugin's icon in .claude-plugin.`)
 } finally {
   rmSync(profile, { recursive: true, force: true })
 }
