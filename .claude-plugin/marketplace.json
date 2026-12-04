@@ -2,5 +2,5 @@
   "name": "claude-theme-ascii-aurora",
   "description": "The ASCII Aurora theme for the Claude desktop app.",
   "owner": { "name": "Kevin Vanderbeken", "url": "https://github.com/iamkevinv" },
-  "plugins": [{ "name": "ascii-aurora-theme", "source": "./" }]
+  "plugins": [{ "name": "ascii-aurora-theme", "source": "./plugins/ascii-aurora-theme" }]
 }

@@ -10,6 +10,14 @@ ASCII Aurora is a Claude Code mod: a plugin whose hooks module changes how
 Claude looks and sounds. The desktop and mobile apps draw it. The terminal and
 editors ignore themes.
 
+The repository is a marketplace with one plugin in it, laid out like
+Anthropic's own plugin repository. The plugin is
+`plugins/ascii-aurora-theme/`, and it holds only what the theme runs plus its
+README, licence, icon and two listing pictures. That folder is what gets
+installed and what the plugin directory scans, so the tools and docs stay
+outside it. The `hooks/` paths below are inside it; `scripts/` is at the
+repository's root.
+
 ```
 hooks/hooks.json ──> hooks/register.tsx ── the mod: hooks, theme, sound, commands
                          │
@@ -32,10 +40,11 @@ hooks/hooks.json ──> hooks/register.tsx ── the mod: hooks, theme, sound,
 | `hooks/season.js` | Works out the hemisphere from the time zone, and whether it's a cold month |
 | `scripts/check-design.mjs` | Checks DESIGN.md's colours against the code, and that `theme-colors.js` is current |
 
-The colours are built ahead of time, not when the mod loads, so the mod
+The colours are built ahead of time, not when the mod loads, so the plugin
 doesn't ship `make-colors.js`. The plugin directory refuses a mod holding
 that file, because one of its strings is long enough to look like encoded
-data.
+data, and it reads the file's colour "tokens" as a key, which it then pairs
+with any web address it finds in the plugin.
 
 ## A session, start to finish
 
@@ -223,14 +232,15 @@ tries them again by accident.
 | A constant low drone | It never let up | An occasional low note answering the bells |
 | Reading the date without a guard | Where there was no clock it threw, and the session start never set the theme | `now()`, which answers "unknown" instead |
 | Building the colours when the mod loads, with `make-colors.js` | The plugin directory refuses a mod holding that file: one of its strings is long enough to look like encoded data | Built ahead of time into `hooks/theme-colors.js` by `scripts/build-theme.mjs` |
+| The whole repository as the plugin, with its tools, docs and gallery | The plugin directory scanned all of it. It paired `make-colors.js` with a web address in one file after another, flagged an image whose bytes looked like a shell command, and refused `AGENTS.md` from an unverified organization | The plugin in its own folder, `plugins/ascii-aurora-theme/`, as Anthropic lays out its own |
 
 To try an experiment tag, see the README's
 [Experiments](README.md#working-on-it) note.
 
 ## Tools and tests
 
-- **`claude plugin test .`** runs `hooks/*.test.ts(x)` with Claude Code's
-  test kit:
+- **`claude plugin test plugins/ascii-aurora-theme`** runs the plugin's
+  `hooks/*.test.ts(x)` with Claude Code's test kit:
   - The mod is loaded as the app would load it, with stand-ins for the
     engine beneath it (the theme, the store, the clock, commands). A
     stand-in answers `{ value }`.
@@ -238,14 +248,14 @@ To try an experiment tag, see the README's
     `node scripts/check-design.mjs`.
 - **`node scripts/build-theme.mjs`** rebuilds `hooks/theme-colors.js` after a
   colour changes in `palette.js`.
-- **`claude plugin validate .`** checks the manifests and hooks, and prices
-  the shader. Use Claude Code 2.1.331 or later; earlier versions wrongly warn
-  that the `Backdrop` hook never runs.
+- **`claude plugin validate .`**, from the root, checks the marketplace, the
+  plugin's manifest and hooks, and prices the shader. Use Claude Code 2.1.331
+  or later; earlier versions wrongly warn that the `Backdrop` hook never
+  runs.
 - **`node scripts/preview-scene.mjs`** writes the still sky to
   `preview/scene.svg`.
-- **`node scripts/make-icon.mjs`** draws the plugin's icon into `preview/`.
-  Copy it over the icon in `.claude-plugin` to change it. The script doesn't
-  write there itself, because the plugin directory refuses a plugin whose
-  scripts name one of its images.
+- **`node scripts/make-icon.mjs`** redraws the plugin's icon. It can name the
+  icon because it sits outside the plugin folder: the plugin directory
+  refuses a plugin whose own scripts name one of its images.
 
 `preview/` is for local experiments and isn't committed.

@@ -1,6 +1,6 @@
 // theme-colors.js: the theme's full set of colours, built from
-// hooks/palette.js by scripts/build-theme.mjs. Don't edit it: change
-// palette.js and run that script again.
+// palette.js by scripts/build-theme.mjs, at the repository's root.
+// Don't edit it: change palette.js and run that script again.
 
 export const THEME_COLORS = {
   "v": 1,

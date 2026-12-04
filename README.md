@@ -126,7 +126,7 @@ The theme follows your own light or dark setting.
   white by day, and a softer bluish white by night.
 - The cold months are November to March in the Northern Hemisphere and May to
   September in the Southern. The hemisphere comes from your computer's time
-  zone, so no location is asked for (`hooks/season.js`).
+  zone, so no location is asked for (the plugin's `hooks/season.js`).
 
 ### Christmas
 
@@ -194,39 +194,55 @@ It hooks only these, and changes nothing else:
 
 ## Files
 
+The repository is a marketplace with one plugin in it, laid out like
+Anthropic's own plugin repository. The plugin, which is what gets installed,
+is in `plugins/ascii-aurora-theme/`. Everything else is the project around
+it.
+
+**The plugin** (`plugins/ascii-aurora-theme/`):
+
 | File | What it holds |
 | --- | --- |
 | `.claude-plugin/plugin.json` | The mod's name, version, description, author and licence |
-| `.claude-plugin/marketplace.json` | Makes this repository a marketplace, so it installs with one line |
 | The icon, in `.claude-plugin/` | The plugin's icon, made by `scripts/make-icon.mjs` |
 | `hooks/hooks.json` | Points Claude Code at `register.tsx` |
 | `hooks/register.tsx` | Message styles, sound and wind modes, the three commands, the right-click item, the snow roll, the Christmas check, and the backdrop |
 | `hooks/palette.js` | The app's colours for both modes: roles, surfaces, text and messages |
+| `hooks/theme-colors.js` | The theme's full set of colours, built from `palette.js` by `scripts/build-theme.mjs`. Don't edit it by hand |
 | `hooks/scene.js` | Generates the still ASCII sky as one SVG, night and day, with the optional Christmas lights and snow caps. It's seeded, so the sky is the same every time |
 | `hooks/aurora-sky.ts` | The GPU shader that animates the sky in the desktop app. `claude plugin validate .` prints its cost |
 | `hooks/season.js` | Works out the cold months from the time zone and the month |
-| `hooks/theme-colors.js` | The theme's full set of colours, built from `palette.js` by `scripts/build-theme.mjs`. Don't edit it by hand |
-| `scripts/build-theme.mjs` | Rebuilds `hooks/theme-colors.js` after a colour changes in `palette.js` |
+| `hooks/*.test.ts(x)` | Tests, run with `claude plugin test plugins/ascii-aurora-theme` |
+| `README.md` | The plugin directory listing's text, with two pictures from `images/` |
+| `LICENSE` | The licence: CC BY-NC-SA 4.0 |
+| `.claude-plugin/types/` | API types Claude Code writes for editors and `tsc`. Generated, not committed |
+
+**Around it** (the repository's root):
+
+| File | What it holds |
+| --- | --- |
+| `.claude-plugin/marketplace.json` | Makes this repository a marketplace that lists the plugin, so it installs with one line |
+| `scripts/build-theme.mjs` | Rebuilds the plugin's `hooks/theme-colors.js` after a colour changes in `palette.js` |
 | `scripts/make-colors.js` | Turns a few colours into a full palette, for `build-theme.mjs`. It's copied from Claude Code's plugin-authoring skill, with `make-colors.d.ts`: don't edit them, and copy them again when Claude Code updates. They aren't covered by this repository's licence |
-| `hooks/*.test.ts(x)` | Tests, run with `claude plugin test` |
-| `scripts/preview-scene.mjs` | Writes `preview/scene.svg`, for tuning the sky in a browser |
-| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it as a 1024 px PNG in `preview/`, with headless Chrome |
 | `scripts/check-design.mjs` | Checks that every colour in `DESIGN.md` is the code's own |
+| `scripts/preview-scene.mjs` | Writes `preview/scene.svg`, for tuning the sky in a browser |
+| `scripts/make-icon.mjs` | Draws the icon (the three curtains as pixel rays inside the message frame) and renders it as the plugin's 1024 px PNG icon with headless Chrome |
 | `DESIGN.md` | The look, as design tokens and guidance, in [Google's DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) |
 | `ARCHITECTURE.md` | How it's built, and the approaches tried and dropped |
 | `AGENTS.md` | Commands and rules for anyone changing it, people and coding agents alike. Claude Code reads it as the project's instructions, so there's no `CLAUDE.md` |
 | `docs/images/` | The gallery above |
-| `.claude-plugin/types/` | API types Claude Code writes for editors and `tsc`. Generated, not committed |
-| `LICENSE` | The licence: CC BY-NC-SA 4.0 |
+| `LICENSE` | The licence, the same as the plugin's |
 
 ## Working on it
+
+From the root of a clone:
 
 ```bash
 claude plugin validate .
 ```
 
 ```bash
-claude plugin test .
+claude plugin test plugins/ascii-aurora-theme
 ```
 
 ```bash
@@ -237,11 +253,10 @@ node scripts/check-design.mjs
 node scripts/preview-scene.mjs
 ```
 
-To run it from a clone of this repository in a terminal session, from the
-clone's folder:
+To run it from a clone in a terminal session:
 
 ```bash
-claude --plugin-dir .
+claude --plugin-dir plugins/ascii-aurora-theme
 ```
 
 Or install it from the clone, so Claude Code reads it straight from there and

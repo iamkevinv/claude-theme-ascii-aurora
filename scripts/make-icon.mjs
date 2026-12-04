@@ -3,10 +3,11 @@
 // messages (teal lines, violet crosses at the corners). Run from the project
 // folder:
 //   node scripts/make-icon.mjs [path to Chrome]
-// It writes preview/listing.svg, then renders it to preview/listing.png at
-// 1024 px with headless Chrome. Give Chrome's path if it isn't in the
-// usual place on a Mac. To change the plugin's icon, copy the PNG over the
-// one in .claude-plugin. It's seeded, so the icon is the same every time.
+// It writes preview/listing.svg, then renders it at 1024 px with headless
+// Chrome as the plugin's icon, in plugins/ascii-aurora-theme/.claude-plugin.
+// Give Chrome's path if it isn't in the usual place on a Mac. It's seeded,
+// so the icon is the same every time. This script sits outside the plugin
+// folder, so the plugin directory never reads it naming the icon.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -142,7 +143,7 @@ const chrome = process.argv[2] ?? '/Applications/Google Chrome.app/Contents/MacO
 
 mkdirSync(join(root, 'preview'), { recursive: true })
 const svgPath = join(root, 'preview', 'listing.svg')
-const pngPath = join(root, 'preview', 'listing.png')
+const pngPath = join(root, 'plugins', 'ascii-aurora-theme', '.claude-plugin', 'icon.png')
 writeFileSync(svgPath, iconSvg())
 console.log('preview/listing.svg written')
 
@@ -153,7 +154,7 @@ try {
     `--user-data-dir=${profile}`, `--window-size=${SIZE},${SIZE}`,
     `--screenshot=${pngPath}`, pathToFileURL(svgPath).href,
   ], { stdio: 'ignore' })
-  console.log(`preview/listing.png written: ${SIZE} x ${SIZE}. To use it, copy it over the plugin's icon in .claude-plugin.`)
+  console.log(`The plugin's icon written: ${SIZE} x ${SIZE}`)
 } finally {
   rmSync(profile, { recursive: true, force: true })
 }
