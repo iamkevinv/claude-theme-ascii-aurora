@@ -1,0 +1,114 @@
+# ASCII Aurora Theme
+
+A theme for the Claude desktop app. An aurora borealis made entirely of ASCII
+characters sways behind the conversation, over ASCII mountains and a pine
+forest: under a starry night sky in dark mode, and a daytime aurora sky in
+light mode. Text, code and messages take the aurora's colours. Snow falls in
+the cold months, the pines are hung with lights at Christmas, and an optional
+ambient sound brings wind, high bells and low notes.
+
+![ASCII Aurora in dark mode](images/dark.webp)
+
+![ASCII Aurora in light mode](images/light.webp)
+
+Themes draw in the desktop and mobile apps only. The terminal and editors
+ignore them.
+
+## The sky
+
+- **Three aurora curtains** of ray characters, each in its own colour family:
+  green and teal low, cyan and blue above, violet and magenta highest.
+- **They move on the GPU.** The sky is drawn once as a still picture, and a
+  small shader slides each curtain on its own clock (34, 43 and 57 seconds
+  each way), gliding by fractions of a pixel so the characters stay sharp.
+- **Light on the move.** Each curtain breathes and shimmers, and a band of
+  light travels along them every 30 seconds.
+- **Stars** stay put while the curtains move, each twinkling on its own clock.
+- **Mountains and forest:** two ASCII ranges, with snow-lit peaks and a pine
+  forest along the near one.
+- **Still where it should be.** With reduced motion turned on, or on the
+  mobile app, the still sky shows on its own.
+
+## Light and dark mode
+
+The theme follows your own light or dark setting.
+
+- **Dark mode** is a polar night: near-black navy surfaces, icy mint text, a
+  starry sky and dark green pines.
+- **Light mode** is a daytime aurora sky: pale periwinkle surfaces and deep
+  indigo text, with the aurora laid on as added light, pale and bright.
+
+## The conversation
+
+- **Your messages** sit in an ASCII box, with teal lines and violet corners.
+- **Claude's replies** sit on a plain panel with only the corners marked.
+- **Headings** are aurora teal, and **tool calls** sit in teal-edged rows.
+- **Message text is monospace.**
+- **Code** uses the aurora's colours: teal keywords, green strings, violet
+  literals, magenta names and gold variables.
+- **Frosted panels** keep the words easy to read over the moving sky.
+
+## Snow and Christmas
+
+- In the cold months where you are, each session has a 30% chance of light
+  pixel snow falling over the whole scene, in three depths. While it snows,
+  the top third of every pine is white with snow.
+- On 24 and 25 December, by your computer's own calendar, every pine is hung
+  with coloured lights and a gold star, each bulb glowing on its own clock.
+
+## Sound
+
+Off until you press the speaker in the session's title bar.
+
+- **Ambience:** wind over the snow, a high bell now and then like the sky
+  crackling, and a low note answering it.
+- **Cues:** soft chimes when you send a message, when Claude finishes, when it
+  asks you something, and when you click the sky.
+- **Wind** is steady, or gusty: windy and calm spells of random length,
+  swelling and ebbing slowly. The choice is remembered across sessions.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/ascii-aurora-snow` | Lets it snow, or stops it, for the rest of the session, whatever the season. Add `on` or `off` to set it, or leave it off to switch. |
+| `/ascii-aurora-christmas` | Hangs the Christmas lights, or takes them down, for the rest of the session, whatever the date. Add `on` or `off`, or leave it off to switch. |
+| `/ascii-aurora-wind` | Switches the wind between steady and gusty. Add `steady` or `gusty` to pick one. |
+
+You can also switch the wind by right-clicking an empty part of the
+conversation and choosing **Wind: make it gusty / steady**.
+
+## Privacy
+
+The theme runs entirely on your computer. It sends nothing anywhere and
+fetches nothing.
+
+- **Time zone and date:** it reads your computer's time zone and the date for
+  the seasonal effects. The time zone and month decide whether snow can fall,
+  and the date decides when the Christmas lights go up. Neither leaves your
+  computer.
+- **Your wind setting:** it remembers one thing, steady or gusty wind, in
+  Claude Code's own storage for the plugin, on your computer.
+- **Sound** is made by the Claude app from the notes the theme describes, with
+  no audio files and no downloads.
+- **The sky** is drawn from the theme's own files, by the app.
+
+## What the theme hooks into
+
+The theme is a Claude Code mod: code that Claude Code runs at a few points.
+It hooks only these, and changes nothing else:
+
+- **Session start:** sets the theme (colours, message styles, sound and the
+  sky), rolls for snow, and starts the 10-minute Christmas check.
+- **Its own three commands:** it answers `/ascii-aurora-snow`,
+  `/ascii-aurora-christmas` and `/ascii-aurora-wind`, and no other command.
+- **The right-click menu** on the conversation: it adds the wind row.
+- **The backdrop:** it draws the sky behind the conversation.
+
+## Licence
+
+ASCII Aurora Theme © 2026 Kevin Vanderbeken is licensed under CC BY-NC-SA
+4.0: you're free to share and adapt it for non-commercial purposes, as long
+as you give credit and share your changes under the same licence. The full
+text is in the LICENSE file. The source, a gallery of every look, and notes
+for contributors are in the claude-theme-ascii-aurora repository on GitHub.

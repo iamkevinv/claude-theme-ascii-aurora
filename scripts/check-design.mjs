@@ -2,13 +2,14 @@
 // drift apart. Run from the project folder:
 //   node scripts/check-design.mjs
 // It exits 1, listing each difference, when a colour in DESIGN.md's tokens
-// is missing, differs from the code, or names nothing in it, or when
-// hooks/theme-colors.js is out of date with hooks/palette.js. With --print
+// is missing, differs from the code, or names nothing in it, or when the
+// plugin's hooks/theme-colors.js is out of date with its palette.js. With --print
 // it prints the colours as the code has them, as DESIGN.md's YAML.
 //
-// The colours come from hooks/palette.js (the app's colours),
-// scripts/make-colors.js (the named colours they resolve to in each mode) and
-// hooks/scene.js (the sky).
+// The colours come from the plugin's hooks/palette.js (the app's colours)
+// and hooks/scene.js (the sky), and from scripts/make-colors.js (the named
+// colours they resolve to in each mode). The plugin is
+// plugins/ascii-aurora-theme.
 // `claude plugin test` can't read files, so this runs under Node instead.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -16,8 +17,8 @@ import { fileURLToPath } from 'node:url'
 
 import { THEME_FILE, themeModule } from './build-theme.mjs'
 import { makeColors } from './make-colors.js'
-import { MESSAGES, THEME, USER_MESSAGE_GLOW } from '../hooks/palette.js'
-import { BULBS, STAR, STAR_TINTS, auroraScene } from '../hooks/scene.js'
+import { MESSAGES, THEME, USER_MESSAGE_GLOW } from '../plugins/ascii-aurora-theme/hooks/palette.js'
+import { BULBS, STAR, STAR_TINTS, auroraScene } from '../plugins/ascii-aurora-theme/hooks/scene.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MODES = ['light', 'dark']
@@ -179,7 +180,7 @@ for (const [path, value] of flatten(tokens)) {
 
 // The built colours the mod ships must be current with palette.js.
 if (readFileSync(THEME_FILE, 'utf8') !== themeModule()) {
-  problems.push('hooks/theme-colors.js is out of date with hooks/palette.js: run node scripts/build-theme.mjs')
+  problems.push('the plugin\'s hooks/theme-colors.js is out of date with its palette.js: run node scripts/build-theme.mjs')
 }
 
 // Colours named in the prose must be the code's too.
@@ -192,4 +193,4 @@ if (problems.length > 0) {
   console.error(`DESIGN.md is out of step with the code:\n${[...new Set(problems)].map(p => `  - ${p}`).join('\n')}`)
   process.exit(1)
 }
-console.log(`DESIGN.md matches the code: ${Object.keys(want).length} colours checked, and hooks/theme-colors.js is current.`)
+console.log(`DESIGN.md matches the code: ${Object.keys(want).length} colours checked, and the plugin's theme-colors.js is current.`)
