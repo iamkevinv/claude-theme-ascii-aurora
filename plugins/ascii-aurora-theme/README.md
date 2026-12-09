@@ -74,9 +74,27 @@ Off until you press the speaker in the session's title bar.
 | `/ascii-aurora-snow` | Lets it snow, or stops it, for the rest of the session, whatever the season. Add `on` or `off` to set it, or leave it off to switch. |
 | `/ascii-aurora-christmas` | Hangs the Christmas lights, or takes them down, for the rest of the session, whatever the date. Add `on` or `off`, or leave it off to switch. |
 | `/ascii-aurora-wind` | Switches the wind between steady and gusty. Add `steady` or `gusty` to pick one. |
+| `/ascii-aurora-restore` | Brings the sky back if the app has stopped drawing it. See "If the sky goes missing", below. |
 
 You can also switch the wind by right-clicking an empty part of the
 conversation and choosing **Wind: make it gusty / steady**.
+
+## If the sky goes missing
+
+If you see the theme's colours but no sky, the Claude app has probably
+stopped drawing it.
+
+- **Why:** when the app's graphics process crashes, the app stops drawing
+  the sky that was showing, in case that sky caused the crash.
+- **What you'll notice:** nothing but the missing sky. The app doesn't say
+  so, it can remember this after a restart, and reloading the plugin doesn't
+  undo it.
+- **The fix:** run `/ascii-aurora-restore`. The theme redraws the sky under a
+  spare name for the rest of the session. Seeing a different sky makes the
+  app forget that it stopped drawing the first one. From your next session,
+  the sky draws under its usual name again.
+- **If it keeps happening,** please report it on the theme's GitHub page. The
+  sky itself may be crashing your computer's graphics.
 
 ## Privacy
 
@@ -100,8 +118,9 @@ It hooks only these, and changes nothing else:
 
 - **Session start:** sets the theme (colours, message styles, sound and the
   sky), rolls for snow, and starts the 10-minute Christmas check.
-- **Its own three commands:** it answers `/ascii-aurora-snow`,
-  `/ascii-aurora-christmas` and `/ascii-aurora-wind`, and no other command.
+- **Its own four commands:** it answers `/ascii-aurora-snow`,
+  `/ascii-aurora-christmas`, `/ascii-aurora-wind` and
+  `/ascii-aurora-restore`, and no other command.
 - **The right-click menu** on the conversation: it adds the wind row.
 - **The backdrop:** it draws the sky behind the conversation.
 
