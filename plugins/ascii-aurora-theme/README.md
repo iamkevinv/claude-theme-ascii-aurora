@@ -85,7 +85,7 @@ If you see the theme's colours but no sky, the Claude app has probably
 stopped drawing it.
 
 - **Why:** when the app's graphics process crashes, the app stops drawing
-  the sky that was showing, in case that sky caused the crash.
+  the sky that was showing, as a precaution.
 - **What you'll notice:** nothing but the missing sky. The app doesn't say
   so, it can remember this after a restart, and reloading the plugin doesn't
   undo it.
@@ -95,8 +95,11 @@ stopped drawing it.
   spare name for the rest of the session. Seeing a different sky makes the
   app forget that it stopped drawing the first one. From your next session,
   the sky draws under its usual name again.
-- **If it keeps happening,** please report it on the theme's GitHub page. The
-  sky itself may be crashing your computer's graphics.
+
+## Problems and suggestions
+
+If something doesn't look or work as you'd expect, or you have an idea for
+the theme, please open an issue on the theme's GitHub page.
 
 ## Privacy
 
