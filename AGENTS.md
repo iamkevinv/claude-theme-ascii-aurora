@@ -134,6 +134,12 @@ These aren't obvious from the code, and breaking them fails quietly.
     step at a time.
   - The clock may be missing, so `now()` answers undefined.
   - Keep both.
+- **Keep the sky's spare scene name.**
+  - The `Backdrop` hook draws the sky as `ascii-aurora-theme` or
+    `ascii-aurora-theme-restore`.
+  - `/ascii-aurora-restore` swaps between them. It's the one way we've found
+    to make the app draw the sky again after a graphics crash. See
+    ARCHITECTURE.md.
 - **Commands start with `ascii-aurora-`**, so none clashes with another
   plugin's.
 - **Two READMEs.** The root README is the GitHub page, with the full gallery.

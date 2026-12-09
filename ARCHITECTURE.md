@@ -51,8 +51,8 @@ with any web address it finds in the plugin.
 When a session starts, `register.tsx`:
 
 1. Reads the wind mode (steady or gusty) back from the plugin's store.
-2. Registers `/ascii-aurora-wind`, `/ascii-aurora-snow` and
-   `/ascii-aurora-christmas`.
+2. Registers `/ascii-aurora-wind`, `/ascii-aurora-snow`,
+   `/ascii-aurora-christmas` and `/ascii-aurora-restore`.
 3. Rolls for snow: in a cold month where the person is, a 30% chance, decided
    once for the session.
 4. Sets the look with `$.theme.set`, richest first. If the app refuses the
@@ -212,6 +212,39 @@ Gusty wind is a small state machine in `register.tsx`:
 
 The mode is kept in the plugin's store under `wind`.
 
+## When the app stops drawing the sky
+
+The Claude app protects itself from a scene that crashes the computer's
+graphics. On 7 December 2026 it did this to the aurora, and it took a long
+search to find, because nothing says so.
+
+- **What the app does:** when its graphics process crashes while the window
+  is showing, it marks the scene on screen as dropped. From then on it draws
+  nothing for that scene: no shader, and not even the still SVG. The docs
+  say the still sky shows alone when a shader fails, but a dropped scene
+  shows nothing at all.
+- **Where it keeps the drop:** in two places.
+  - The app's own local storage, under `backdrop-dropped-scenes`. Each entry
+    is keyed by a hash of the plugin and scene names. Its value is a hash of
+    the scene's tree, so a stored drop holds until the sky's markup changes.
+  - The app's memory, by scene name alone, until the app restarts.
+- **What doesn't clear it:**
+  - `/reload-plugins`. The reload seems to rebuild the app's backdrop
+    layer, which then loses track of the drop before it can forget it.
+  - Changing what the sky draws, such as sending the SVG without the shader.
+    The drop in memory matches by name.
+- **What does:** the app forgets a drop when the same backdrop layer shows a
+  different scene. So the sky has a spare scene name,
+  `ascii-aurora-theme-restore`, and the `Backdrop` hook draws it under
+  either name. `/ascii-aurora-restore` swaps the name with `$.theme.set`
+  while the theme runs, and the app clears the drop from memory and storage.
+  - `setLook()` reads the name from `shown.scene`, so the gusty wind's
+    changes keep the spare name.
+  - Each session starts on the usual name again.
+- **The risk:** if the shader itself crashes the graphics on someone's
+  computer, restoring the sky brings the crash back, and the app drops the
+  sky again. Then the shader needs fixing.
+
 ## What was tried and dropped
 
 The sky took several attempts. These are the ones that failed, so nobody
@@ -232,6 +265,8 @@ tries them again by accident.
 | A constant low drone | It never let up | An occasional low note answering the bells |
 | Reading the date without a guard | Where there was no clock it threw, and the session start never set the theme | `now()`, which answers "unknown" instead |
 | Building the colours when the mod loads, with `make-colors.js` | The plugin directory refuses a mod holding that file: one of its strings is long enough to look like encoded data | Built ahead of time into `hooks/theme-colors.js` by `scripts/build-theme.mjs` |
+| Reloading the plugin to bring back a sky the app had dropped | The app rebuilt its backdrop and kept the drop | `/ascii-aurora-restore`, which shows the sky under a spare name while the theme runs |
+| Sending the still sky without its shader, after the app dropped it | The app drops a scene by name, so nothing drew at all | The same |
 | The whole repository as the plugin, with its tools, docs and gallery | The plugin directory scanned all of it. It paired `make-colors.js` with a web address in one file after another, flagged an image whose bytes looked like a shell command, and refused `AGENTS.md` from an unverified organization | The plugin in its own folder, `plugins/ascii-aurora-theme/`, as Anthropic lays out its own |
 
 To try an experiment tag, see the README's

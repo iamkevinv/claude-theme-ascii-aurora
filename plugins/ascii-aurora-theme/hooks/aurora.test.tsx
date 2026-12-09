@@ -11,7 +11,13 @@ const START = { cwd: '/tmp', surface: 'desktop', isInteractive: true } as const
 
 // What sits beneath the plugin in a session: the theme, the log, the
 // command list and session start. Returns every look set and every log line.
-function world(on: On, refuse?: (look: ThemeSetArgs) => string | undefined, stored: Record<string, unknown> = {}) {
+// With `undrawn`, the theme is taken but nothing draws it, for that reason.
+function world(
+  on: On,
+  refuse?: (look: ThemeSetArgs) => string | undefined,
+  stored: Record<string, unknown> = {},
+  undrawn?: string,
+) {
   const sets: ThemeSetArgs[] = []
   const logs: string[] = []
   const store = new Map(Object.entries(stored))
@@ -28,7 +34,7 @@ function world(on: On, refuse?: (look: ThemeSetArgs) => string | undefined, stor
     }
     sets.push(e)
 
-    return { value: { isDrawn: true, requestId: 'backdrop' } }
+    return { value: undrawn === undefined ? { isDrawn: true, requestId: 'backdrop' } : { isDrawn: false, reason: undrawn } }
   })
   on('ui.log', (_, e) => {
     logs.push(e.text)
@@ -294,4 +300,61 @@ test('while it snows, the tops of the pines are white with snow', async ($, on) 
   await $.command.run(snow('off'))
   expect(await capped()).toBe(false)
   await ui.unmount()
+})
+
+// /ascii-aurora-restore as the person types it.
+const restore = {
+  command: 'ascii-aurora-restore',
+  args: '',
+  origin: { kind: 'composer' },
+  presentation: { isFullscreen: false, columns: 80 },
+} as const
+
+// The scene name of the last look set.
+const lastScene = (sets: ThemeSetArgs[]) => sets[sets.length - 1]?.backdrop?.scene
+
+test('/ascii-aurora-restore shows the sky under its spare name, and back again', async ($, on) => {
+  const { sets } = world(on)
+  await $.session.start(START)
+
+  expect((await $.command.run(restore)).text).toContain('spare name for the rest of this session')
+  expect(lastScene(sets)).toBe('ascii-aurora-theme-restore')
+
+  expect((await $.command.run(restore)).text).toContain('usual name')
+  expect(lastScene(sets)).toBe('ascii-aurora-theme')
+})
+
+test('the backdrop draws the sky under its spare name too', async $ => {
+  const ui = await $.ui.mount({
+    ...BACKDROP,
+    surface: 'desktop',
+    props: { ...BACKDROP.props, scene: 'ascii-aurora-theme-restore' },
+  })
+  expect(await ui.find({ type: 'Shader' })).toBeDefined()
+  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('gusty wind keeps the spare name, and the next session goes back to the usual one', async ($, on) => {
+  const clock = mock.clock(on)
+  const { sets } = world(on, undefined, { wind: 'gusty' })
+  await $.session.start(START)
+  await $.command.run(restore)
+
+  const swapped = sets.length
+  for (let second = 0; second < 300; second += 5) {
+    await clock.advance(5000)
+  }
+  expect(sets.length).toBeGreaterThan(swapped)
+  expect(sets.slice(swapped).every(look => look.backdrop?.scene === 'ascii-aurora-theme-restore')).toBe(true)
+
+  await $.session.start(START)
+  expect(lastScene(sets)).toBe('ascii-aurora-theme')
+})
+
+test('/ascii-aurora-restore says why when nothing draws the sky', async ($, on) => {
+  world(on, undefined, {}, 'no desktop app is attached')
+  await $.session.start(START)
+
+  expect((await $.command.run(restore)).text).toBe('The app did not draw the sky: no desktop app is attached')
 })

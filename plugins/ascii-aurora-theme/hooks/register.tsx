@@ -35,6 +35,13 @@ const COLORS: ThemeColors = {
 }
 
 const SCENE = 'ascii-aurora-theme'
+// When the app's graphics process crashes, the app stops drawing the scene
+// it was showing, silently and by name, and a reload doesn't undo it. It
+// forgets only once it sees a different scene while the theme runs, so
+// /ascii-aurora-restore shows the sky under this second name.
+// ARCHITECTURE.md has the detail.
+const SPARE_SCENE = 'ascii-aurora-theme-restore'
+const SCENES: readonly string[] = [SCENE, SPARE_SCENE]
 // The sky in each of its four states: on Christmas Eve and Christmas Day,
 // by the computer's own calendar, every pine is hung with coloured lights;
 // while it snows, the top third of each pine is white with snow.
@@ -205,12 +212,11 @@ const CUES: ThemeSound['cues'] = {
   },
 }
 
-const BASE: ThemeSetArgs = {
-  colors: COLORS,
-  // No tint: the frosted panels take the app's own panel colour, which
-  // follows light and dark.
-  backdrop: { scene: SCENE, glass: { blur: 10, opacity: 0.7 } },
-}
+const BASE: ThemeSetArgs = { colors: COLORS }
+
+// The scene name the sky is shown under: the usual one, unless
+// /ascii-aurora-restore has swapped it this session.
+const shown = { scene: SCENE }
 
 // A fade between spells: this many steps, this far apart, so 30 to 48
 // seconds of slow swell or ebb, eased at both ends. The app also
@@ -238,10 +244,13 @@ const weather = {
 // Sets the whole look, richest first: a build that refuses `sound` or
 // `style` refuses the whole set, so fall back a step at a time.
 async function setLook($: EngineInterface): Promise<ThemeResult | undefined> {
+  // No tint: the frosted panels take the app's own panel colour, which
+  // follows light and dark.
+  const base: ThemeSetArgs = { ...BASE, backdrop: { scene: shown.scene, glass: { blur: 10, opacity: 0.7 } } }
   const looks: ThemeSetArgs[] = [
-    ...(weather.hasSound ? [{ ...BASE, style: STYLE, sound: sound(weather.level, weather.mode) }] : []),
-    { ...BASE, style: STYLE },
-    BASE,
+    ...(weather.hasSound ? [{ ...base, style: STYLE, sound: sound(weather.level, weather.mode) }] : []),
+    { ...base, style: STYLE },
+    base,
   ]
 
   for (const [index, look] of looks.entries()) {
@@ -389,10 +398,15 @@ export const register: Register = on => {
       name: 'ascii-aurora-christmas',
       description: 'ASCII Aurora: hang the Christmas lights, or take them down, for this session (on or off)',
     })
+    await $.command.register({
+      name: 'ascii-aurora-restore',
+      description: 'ASCII Aurora: bring the sky back if the app has stopped drawing it',
+    })
 
     // Roll for snow before the sky is first drawn.
     const startedAt = await now($)
     season.snowing = startedAt !== undefined && shouldSnow(localTimeZone(), new Date(startedAt).getMonth(), Math.random())
+    shown.scene = SCENE
 
     const result = await setLook($)
 
@@ -436,6 +450,28 @@ export const register: Register = on => {
         weather.mode === 'gusty'
           ? 'Wind is now gusty: it rises and dies away to almost nothing, in spells of random length.'
           : 'Wind is now steady.',
+    }
+  })
+
+  // The sky under its other name, for this session. Showing a different
+  // scene while the theme runs is what makes the app forget that it stopped
+  // drawing the first one. Run again, it swaps back.
+  on('command.run', { command: 'ascii-aurora-restore' }, async $ => {
+    shown.scene = shown.scene === SCENE ? SPARE_SCENE : SCENE
+    const result = await setLook($)
+
+    if (result === undefined) {
+      return { text: 'The app refused the theme, so there is no sky to redraw.' }
+    }
+    if (!result.isDrawn) {
+      return { text: `The app did not draw the sky: ${result.reason}` }
+    }
+
+    return {
+      text:
+        shown.scene === SPARE_SCENE
+          ? 'The sky is redrawn under its spare name for the rest of this session. If the app had stopped drawing it, the sky is back now, and from your next session it draws as usual.'
+          : 'The sky is redrawn under its usual name.',
     }
   })
 
@@ -505,7 +541,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
-    if ((e.surface !== 'desktop' && e.surface !== 'mobile') || e.props.scene !== SCENE) {
+    if ((e.surface !== 'desktop' && e.surface !== 'mobile') || !SCENES.includes(e.props.scene)) {
       return next(e)
     }
 
