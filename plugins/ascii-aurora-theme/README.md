@@ -89,6 +89,8 @@ stopped drawing it.
 - **What you'll notice:** nothing but the missing sky. The app doesn't say
   so, it can remember this after a restart, and reloading the plugin doesn't
   undo it.
+- **How often:** it has happened only once so far, and it's reported to
+  Anthropic.
 - **The fix:** run `/ascii-aurora-restore`. The theme redraws the sky under a
   spare name for the rest of the session. Seeing a different sky makes the
   app forget that it stopped drawing the first one. From your next session,
