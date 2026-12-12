@@ -88,9 +88,9 @@ claude plugin install ascii-aurora-theme@claude-theme-ascii-aurora
   forest along the near one. They stay still.
 - **Still where it should be.** With reduced motion turned on, or on the
   mobile app, the still sky shows on its own.
-- **Still when you'd rather.** The moving sky keeps your Mac's graphics chip
-  busy. To spare it, run `/ascii-aurora-sky still`, or right-click and choose
-  **Sky: keep it still**. The still sky then shows on its own, in this
+- **Still when you'd rather.** The moving sky keeps your computer's graphics
+  chip busy. To spare it, run `/ascii-aurora-sky still`, or right-click and
+  choose **Sky: keep it still**. The still sky then shows on its own, in this
   session and later ones. See
   [What the moving sky costs](#what-the-moving-sky-costs).
 
@@ -173,7 +173,8 @@ You can also right-click an empty part of the conversation and choose
 
 ### What the moving sky costs
 
-The moving sky is drawn by your Mac's graphics chip, 30 times a second.
+The moving sky is drawn by your computer's graphics chip, 30 times a
+second.
 
 These figures are a worst case for the screen they were measured on: the
 Claude window filled the whole screen, so the sky was as big as it gets
@@ -195,9 +196,11 @@ A smaller window should cost less.
 If you need that performance back, keep the sky still: run
 `/ascii-aurora-sky still`, or right-click an empty part of the conversation
 and choose **Sky: keep it still**. It stays still in later sessions too,
-until you run `/ascii-aurora-sky moving`. Turning on **Reduce motion** in
-System Settings → Accessibility → Display keeps it still as well, along with
-motion in other apps.
+until you run `/ascii-aurora-sky moving`. Your system's reduced-motion
+setting keeps it still as well, along with motion in other apps. On a Mac,
+that's **Reduce motion** in System Settings → Accessibility → Display. On
+Windows, turn off **Animation effects** in Settings → Accessibility → Visual
+effects.
 
 ### If the sky goes missing
 
