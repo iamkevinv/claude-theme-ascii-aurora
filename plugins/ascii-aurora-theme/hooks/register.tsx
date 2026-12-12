@@ -623,7 +623,7 @@ export const register: Register = on => {
     }
 
     return (
-      <Shader module="./aurora-sky.ts" values={{ snow: season.snowing ? 1 : 0 }}>
+      <Shader module="./aurora-sky.ts" values={{ snow: season.snowing ? 1 : 0, lights: lightsUp() ? 1 : 0 }}>
         {picture}
       </Shader>
     )

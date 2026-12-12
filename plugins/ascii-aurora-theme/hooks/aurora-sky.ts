@@ -47,8 +47,10 @@ import {
 } from 'claude-code/shader'
 
 // What the mod sets while the sky plays: `snow` 1 when it is snowing this
-// session (a cold month where the person is, and a 30% chance), else 0.
-const settings = values({ snow: [0, 1] })
+// session (a cold month where the person is, and a 30% chance), and
+// `lights` 1 while the pines wear Christmas lights; else 0. Each is the same
+// for every pixel, so while one is 0 the GPU skips its work as a whole.
+const settings = values({ snow: [0, 1], lights: [0, 1] })
 
 // A steady pseudo-random number, 0 to 1, for a cell of the screen.
 function hash(cell: vec2): number {
@@ -254,20 +256,26 @@ export default shader({
       // ridge line nothing else is so bright and so strongly coloured. Each
       // bulb glows up and down on its own clock, once every 2 to 5 seconds,
       // counted by its character cell (8 by 15 units, rows ending 16 down).
-      const bulb = smoothstep(0.35, 0.55, brightest(vec3(here.rgb))) * smoothstep(0.45, 0.6, colourful(vec3(here.rgb))) * (1 - sky)
-      const bulbSeed = hash(vec2(floor(vec2(x / 8, (y - 16) / 15)) + 91))
-      const glow = 0.3 + 0.35 * (1 + sin(t * (1.2 + bulbSeed * 1.6) + bulbSeed * 6.28))
-      const shown = vec3(lit * mix(1, glow, bulb))
+      let shown = lit
+      if (settings.lights > 0) {
+        const bulb = smoothstep(0.35, 0.55, brightest(vec3(here.rgb))) * smoothstep(0.45, 0.6, colourful(vec3(here.rgb))) * (1 - sky)
+        const bulbSeed = hash(vec2(floor(vec2(x / 8, (y - 16) / 15)) + 91))
+        const glow = 0.3 + 0.35 * (1 + sin(t * (1.2 + bulbSeed * 1.6) + bulbSeed * 6.28))
+        shown = vec3(lit * mix(1, glow, bulb))
+      }
 
       // Light pixel snow, in three depths (far, middle, near: smaller,
       // slower and fainter the further away), over the whole scene when it
       // is snowing. Each flake crosses any spot in a moment, and few cross
       // at once, far under the app's limit for flashing.
-      const far = snowfall(p.point, t, 26, 1.2, 14, 0.45, 11) * 0.35
-      const middle = snowfall(p.point, t, 40, 1.8, 24, 0.4, 23) * 0.55
-      const near = snowfall(p.point, t, 64, 2.6, 38, 0.35, 37) * 0.8
-      const flakes = max(far, max(middle, near)) * settings.snow
-      const snowy = vec3(mix(shown, vec3(0.92, 0.96, 1), flakes))
+      let snowy = shown
+      if (settings.snow > 0) {
+        const far = snowfall(p.point, t, 26, 1.2, 14, 0.45, 11) * 0.35
+        const middle = snowfall(p.point, t, 40, 1.8, 24, 0.4, 23) * 0.55
+        const near = snowfall(p.point, t, 64, 2.6, 38, 0.35, 37) * 0.8
+        const flakes = max(far, max(middle, near)) * settings.snow
+        snowy = vec3(mix(shown, vec3(0.92, 0.96, 1), flakes))
+      }
 
       return vec4(min(snowy, vec3(here.a)), here.a)
     }),

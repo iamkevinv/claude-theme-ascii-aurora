@@ -109,8 +109,9 @@ These aren't obvious from the code, and breaking them fails quietly.
   - A colour outside its range makes those characters move with another
     curtain.
 - **Keep everything under the ridge muted.**
-  - Below 556 points down the drawing, the shader treats anything bright and
-    strongly coloured as a Christmas bulb and twinkles it.
+  - Below 556 points down the drawing, while the Christmas lights are up,
+    the shader treats anything bright and strongly coloured as a bulb and
+    twinkles it.
   - That covers the ground, the ridges, the pines and the snow.
 - **Don't animate the SVG.** CSS animation in it freezes in the app. All
   motion belongs to `hooks/aurora-sky.ts`.

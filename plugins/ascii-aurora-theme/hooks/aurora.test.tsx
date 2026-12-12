@@ -279,6 +279,24 @@ test('the shader is told whether it snows this session', async ($, on) => {
   await ui.unmount()
 })
 
+// The shader skips the bulbs' glow while `lights` is 0, so it must follow
+// the lights in the picture: the calendar and /ascii-aurora-christmas.
+test('the shader is told whether the lights are up', async ($, on) => {
+  mock.clock(on, { now: new Date(2026, 11, 25, 8, 0).getTime() })
+  world(on)
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  const lights = async () => ((await ui.find({ type: 'Shader' }))?.props.values as { lights?: number } | undefined)?.lights
+
+  expect(await hasLights(ui)).toBe(true)
+  expect(await lights()).toBe(1)
+
+  await $.command.run(christmasCommand('off'))
+  expect(await hasLights(ui)).toBe(false)
+  expect(await lights()).toBe(0)
+  await ui.unmount()
+})
+
 test('/ascii-aurora-snow lets it snow, or stops it, for the session', async ($, on) => {
   world(on)
   await $.session.start(START)
