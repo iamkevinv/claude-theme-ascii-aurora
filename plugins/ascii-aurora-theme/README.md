@@ -31,7 +31,8 @@ ignore them.
 - **Still when you'd rather.** The moving sky keeps your Mac's graphics chip
   busy. To spare it, run `/ascii-aurora-sky still`, or right-click and choose
   **Sky: keep it still**. The still sky then shows on its own, in this
-  session and later ones.
+  session and later ones. See "What the moving
+  sky costs", below.
 
 ## Light and dark mode
 
@@ -88,9 +89,10 @@ You can also right-click an empty part of the conversation and choose
 
 The moving sky is drawn by your Mac's graphics chip, 30 times a second.
 
-Measured on a Mac mini with an M4 Pro chip, with the Claude window at
-2560 × 1410 points and the app otherwise idle, each figure averaged over a
-minute:
+These figures are a worst case for the screen they were measured on: the
+Claude window filled the whole screen, so the sky was as big as it gets
+there. They come from a Mac mini with an M4 Pro chip and a 2560 × 1440
+screen, with the app otherwise idle, each averaged over a minute:
 
 | | Sky moving | Sky still |
 | --- | --- | --- |
@@ -98,9 +100,14 @@ minute:
 | Claude's CPU use | 29% of one core | 2% of one core |
 | Claude's Energy Impact in Activity Monitor | 28 | 2 |
 
-A smaller window should cost less. To keep the sky still, turn on **Reduce
-motion** in System Settings → Accessibility → Display. The app then shows the
-sky as a still picture.
+A smaller window should cost less.
+
+If you need that performance back, keep the sky still: run
+`/ascii-aurora-sky still`, or right-click an empty part of the conversation
+and choose **Sky: keep it still**. It stays still in later sessions too,
+until you run `/ascii-aurora-sky moving`. Turning on **Reduce motion** in
+System Settings → Accessibility → Display keeps it still as well, along with
+motion in other apps.
 
 ## If the sky goes missing
 
