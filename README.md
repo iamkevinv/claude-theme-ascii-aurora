@@ -165,6 +165,24 @@ another plugin's.
 You can also switch the wind by right-clicking an empty part of the
 conversation and choosing **Wind: make it gusty / steady**.
 
+### What the moving sky costs
+
+The moving sky is drawn by your Mac's graphics chip, 30 times a second.
+
+Measured on a Mac mini with an M4 Pro chip, with the Claude window at
+2560 × 1410 points and the app otherwise idle, each figure averaged over a
+minute:
+
+| | Sky moving | Sky still |
+| --- | --- | --- |
+| Claude's share of the GPU | 26% | under 1% |
+| Claude's CPU use | 29% of one core | 2% of one core |
+| Claude's Energy Impact in Activity Monitor | 28 | 2 |
+
+A smaller window should cost less. To keep the sky still, turn on **Reduce
+motion** in System Settings → Accessibility → Display. The app then shows the
+sky as a still picture.
+
 ### If the sky goes missing
 
 If you see the theme's colours but no sky, the Claude app has probably
