@@ -96,9 +96,13 @@ screen, with the app otherwise idle, each averaged over a minute:
 
 | | Sky moving | Sky still |
 | --- | --- | --- |
-| Claude's share of the GPU | 26% | under 1% |
+| Time the GPU spent drawing for Claude | 26% | under 1% |
 | Claude's CPU use | 29% of one core | 2% of one core |
 | Claude's Energy Impact in Activity Monitor | 28 | 2 |
+
+The GPU row is time, not capacity: how much of the time the GPU was busy
+drawing for Claude, with all its cores. It doesn't say how hard the GPU
+worked while busy.
 
 A smaller window should cost less.
 
