@@ -88,6 +88,10 @@ claude plugin install ascii-aurora-theme@claude-theme-ascii-aurora
   forest along the near one. They stay still.
 - **Still where it should be.** With reduced motion turned on, or on the
   mobile app, the still sky shows on its own.
+- **Still when you'd rather.** The moving sky keeps your Mac's graphics chip
+  busy. To spare it, run `/ascii-aurora-sky still`, or right-click and choose
+  **Sky: keep it still**. The still sky then shows on its own, in this
+  session and later ones.
 
 ### Light and dark mode
 
@@ -160,10 +164,11 @@ another plugin's.
 | `/ascii-aurora-snow` | Lets it snow, or stops it, for the rest of the session, whatever the season. Add `on` or `off` to set it, or leave it off to switch. |
 | `/ascii-aurora-christmas` | Hangs the Christmas lights, or takes them down, for the rest of the session, whatever the date. Add `on` or `off`, or leave it off to switch. |
 | `/ascii-aurora-wind` | Switches the wind between steady and gusty. Add `steady` or `gusty` to pick one. |
+| `/ascii-aurora-sky` | Keeps the sky still, or lets it move again, in this session and later ones. Add `still` or `moving`, or leave it off to switch. |
 | `/ascii-aurora-restore` | Brings the sky back if the app has stopped drawing it. See [If the sky goes missing](#if-the-sky-goes-missing). |
 
-You can also switch the wind by right-clicking an empty part of the
-conversation and choosing **Wind: make it gusty / steady**.
+You can also right-click an empty part of the conversation and choose
+**Wind: make it gusty / steady**, or **Sky: keep it still / let it move**.
 
 ### If the sky goes missing
 
@@ -198,8 +203,9 @@ fetches nothing.
   the seasonal effects. The time zone and month decide whether snow can fall,
   and the date decides when the Christmas lights go up on 24 and 25 December.
   Neither leaves your computer.
-- **Your wind setting:** it remembers one thing, steady or gusty wind, in
-  Claude Code's own storage for the plugin, on your computer.
+- **Your settings:** it remembers two things, steady or gusty wind and a
+  moving or still sky, in Claude Code's own storage for the plugin, on your
+  computer.
 - **Sound** is made by the Claude app from the notes the theme describes, with
   no audio files and no downloads.
 - **The sky** is drawn from the theme's own files, by the app.
@@ -211,11 +217,12 @@ It hooks only these, and changes nothing else:
 
 - **Session start:** sets the theme (colours, message styles, sound and the
   sky), rolls for snow, and starts the 10-minute Christmas check.
-- **Its own four commands:** it answers `/ascii-aurora-snow`,
-  `/ascii-aurora-christmas`, `/ascii-aurora-wind` and
+- **Its own five commands:** it answers `/ascii-aurora-snow`,
+  `/ascii-aurora-christmas`, `/ascii-aurora-wind`, `/ascii-aurora-sky` and
   `/ascii-aurora-restore`, and no other command. It sees nothing of other
   commands.
-- **The right-click menu** on the conversation: it adds the wind row.
+- **The right-click menu** on the conversation: it adds the wind and sky
+  rows.
 - **The backdrop:** it draws the sky behind the conversation.
 
 ## Files
@@ -232,7 +239,7 @@ it.
 | `.claude-plugin/plugin.json` | The mod's name, version, description, author and licence |
 | The icon, in `.claude-plugin/` | The plugin's icon, made by `scripts/make-icon.mjs` |
 | `hooks/hooks.json` | Points Claude Code at `register.tsx` |
-| `hooks/register.tsx` | Message styles, sound and wind modes, the three commands, the right-click item, the snow roll, the Christmas check, and the backdrop |
+| `hooks/register.tsx` | Message styles, sound and wind modes, the still sky, the commands, the right-click rows, the snow roll, the Christmas check, and the backdrop |
 | `hooks/palette.js` | The app's colours for both modes: roles, surfaces, text and messages |
 | `hooks/theme-colors.js` | The theme's full set of colours, built from `palette.js` by `scripts/build-theme.mjs`. Don't edit it by hand |
 | `hooks/scene.js` | Generates the still ASCII sky as one SVG, night and day, with the optional Christmas lights and snow caps. It's seeded, so the sky is the same every time |

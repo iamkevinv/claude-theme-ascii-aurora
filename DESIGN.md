@@ -357,7 +357,8 @@ Motion is slow, continuous and never sudden.
   faintest (14, 24 and 38 points a second).
 - **Restraint.** No spot changes more than once every few seconds, far under
   the app's limit for flashing. With reduced motion turned on, and on the
-  mobile app, the still sky shows on its own.
+  mobile app, the still sky shows on its own. So it does for anyone who
+  keeps it still with `/ascii-aurora-sky still`.
 - **Sound** follows the same pace. Gusty wind swells and ebbs over 30 to 48
   seconds (10 to 16 eased steps of 3 seconds), with windy spells of 20 to
   90 seconds and calm ones of 15 to 75, down to 4% of full.
@@ -412,6 +413,7 @@ The message styles and their frames are in `hooks/register.tsx` (`STYLE` and
 - Don't move characters in the picture itself. All motion is the shader's,
   and it slides each curtain as a whole: never row by row, never warped.
 - Don't let stars move with the aurora.
-- Do keep motion slow, and leave the still sky for reduced motion.
+- Do keep motion slow, and leave the still sky for reduced motion and for
+  anyone who keeps it still.
 - Don't add a colour that isn't a token. Add it to the code and here
   together, then run `node scripts/check-design.mjs`.
