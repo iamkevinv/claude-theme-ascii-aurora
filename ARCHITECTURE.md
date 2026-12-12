@@ -66,7 +66,8 @@ When a session starts, `register.tsx`:
 The backdrop's render hook then draws the sky:
 `<Shader module="./aurora-sky.ts"><Svg source=… /></Shader>`. The SVG is the
 still sky in one of four states (plain, Christmas, snow, or both), all built
-once when the module loads. The shader gets one value, `snow`, set to 1 or 0.
+once when the module loads. The shader gets two values, `snow` and `lights`,
+each 1 or 0, so it can skip the snow and the bulbs' glow while they're off.
 When the person keeps the sky still (`/ascii-aurora-sky still`, or the
 right-click menu), the hook draws the `Svg` alone, with no shader, so the
 graphics chip has next to nothing to do.
@@ -143,15 +144,19 @@ and cheaper.
 5. **Rebuilding the sky:** above a line between character rows at 556
    points, the sky is the clean sky plus the moved curtains and twinkling
    stars. Below it, the ridge, forest and snow are drawn as they are.
-6. **Christmas bulbs:**
+6. **Christmas bulbs,** while `lights` is 1:
    - Below the line, anything bright and strongly coloured is taken for a
      bulb and glows up and down by its character cell.
    - This is why the ground and pines must stay muted.
 7. **Snow:** three layers of square flakes fall over everything when `snow`
    is 1.
 
+Steps 6 and 7 sit inside `if` checks on their values. A value is the same
+for every pixel, so while it's 0 the GPU skips that work as a whole.
+
 `claude plugin validate .` prints the shader's cost. It's about 10 ms a
-frame at 30 fps on fast and weak GPUs alike. Under reduced motion `still` is
+frame at 30 fps on fast and weak GPUs alike. That's the worst case, with
+snow and lights on. Under reduced motion `still` is
 1, time stands still, and the picture shows as drawn. Where no shader plays
 (the mobile app, a slow machine), the still SVG shows on its own, so it has
 to be a finished scene by itself.

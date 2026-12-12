@@ -93,13 +93,15 @@ second.
 These figures are a worst case for the screen they were measured on: the
 Claude window filled the whole screen, so the sky was as big as it gets
 there. They come from a Mac mini with an M4 Pro chip and a 2560 × 1440
-screen, with the app otherwise idle, each averaged over a minute:
+screen, with the app otherwise idle. The moving figures average one-minute
+runs: three plain, and six with snow and Christmas lights. The still sky's
+come from one minute.
 
-| | Sky moving | Sky still |
-| --- | --- | --- |
-| Time the GPU spent drawing for Claude | 26% | under 1% |
-| Claude's CPU use | 29% of one core | 2% of one core |
-| Claude's Energy Impact in Activity Monitor | 28 | 2 |
+| | Sky moving | Moving, with snow and lights | Sky still |
+| --- | --- | --- | --- |
+| Time the GPU spent drawing for Claude | 20.9% | 22.8% | 0.3% |
+| Claude's CPU use | 34.8% of one core | 35.6% of one core | 1.9% of one core |
+| Claude's Energy Impact in Activity Monitor | 34.8 | 35.5 | 1.6 |
 
 The GPU row is time, not capacity: how much of the time the GPU was busy
 drawing for Claude, with all its cores. It doesn't say how hard the GPU
