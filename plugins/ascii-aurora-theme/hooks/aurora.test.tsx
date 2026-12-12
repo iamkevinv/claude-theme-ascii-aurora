@@ -145,6 +145,61 @@ test('the right-click menu offers the other wind mode', async ($, on) => {
   await onLink.unmount()
 })
 
+// /ascii-aurora-sky as the person types it.
+const skyCommand = (args = '') =>
+  ({ command: 'ascii-aurora-sky', args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } }) as const
+
+test('/ascii-aurora-sky keeps the sky still, remembers it, and lets it move again', async ($, on) => {
+  const { store } = world(on)
+  await $.session.start(START)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  const moving = async () => (await ui.find({ type: 'Shader' })) !== undefined
+
+  expect(await moving()).toBe(true)
+
+  expect((await $.command.run(skyCommand('still'))).text).toContain('now still')
+  expect(await moving()).toBe(false)
+  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  expect(store.get('sky')).toBe('still')
+
+  expect((await $.command.run(skyCommand('moving'))).text).toContain('moving again')
+  expect(await moving()).toBe(true)
+  expect(store.get('sky')).toBe('moving')
+
+  await $.command.run(skyCommand())
+  expect(await moving()).toBe(false)
+
+  expect((await $.command.run(skyCommand('frozen'))).text).toContain('The sky is still. Use /ascii-aurora-sky still')
+  expect(await moving()).toBe(false)
+  await ui.unmount()
+})
+
+test('a sky kept still stays still in the next session, lights and all', async ($, on) => {
+  mock.clock(on, { now: new Date(2026, 11, 24, 21, 0).getTime() })
+  world(on, undefined, { sky: 'still' })
+  await $.session.start(START)
+
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  expect(await ui.find({ type: 'Shader' })).toBeUndefined()
+  expect(await hasLights(ui)).toBe(true)
+  await ui.unmount()
+})
+
+test('the right-click menu keeps the sky still or lets it move, even with no sound', async ($, on) => {
+  const { store } = world(on, look => (look.sound !== undefined ? 'sound is not an attribute this build knows' : undefined))
+  await $.session.start(START)
+
+  const menu = await $.ui.mount({ plugin: 'ascii-aurora-theme', surface: 'desktop', component: 'ContextMenu', props: {} })
+  expect(await menu.find({ type: 'Button', key: 'wind' })).toBeUndefined()
+  expect(await menu.find({ type: 'Button', text: 'keep it still' })).toBeDefined()
+  await menu.press({ key: 'sky' })
+  expect(store.get('sky')).toBe('still')
+  expect(await menu.find({ type: 'Button', text: 'let it move' })).toBeDefined()
+  await menu.press({ key: 'sky' })
+  expect(store.get('sky')).toBe('moving')
+  await menu.unmount()
+})
+
 test('the sky has a daytime look for light mode and a night look for dark', async $ => {
   const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
   const sky = String((await ui.find({ type: 'Svg' }))?.props.source ?? '')

@@ -31,7 +31,7 @@ hooks/hooks.json ──> hooks/register.tsx ── the mod: hooks, theme, sound,
 
 | File | Its job |
 | --- | --- |
-| `hooks/register.tsx` | Sets the theme (colours, message styles, sound, backdrop), registers the three commands, adds the wind row to the right-click menu, rolls for snow, watches the calendar, and draws the backdrop |
+| `hooks/register.tsx` | Sets the theme (colours, message styles, sound, backdrop), registers the commands, adds the wind and sky rows to the right-click menu, rolls for snow, watches the calendar, and draws the backdrop |
 | `hooks/palette.js` | The roles, surfaces, text and message colours for both modes |
 | `hooks/theme-colors.js` | Every named colour the app uses, for both modes, built from `palette.js` ahead of time. Generated: don't edit it |
 | `scripts/build-theme.mjs` | Builds `theme-colors.js` with `scripts/make-colors.js`, which works out every named colour from a few and checks contrast. `make-colors.js` is copied unchanged from Claude Code's plugin-authoring skill |
@@ -50,8 +50,9 @@ with any web address it finds in the plugin.
 
 When a session starts, `register.tsx`:
 
-1. Reads the wind mode (steady or gusty) back from the plugin's store.
-2. Registers `/ascii-aurora-wind`, `/ascii-aurora-snow`,
+1. Reads the wind mode (steady or gusty) and whether the sky moves (moving
+   or still) back from the plugin's store.
+2. Registers `/ascii-aurora-wind`, `/ascii-aurora-sky`, `/ascii-aurora-snow`,
    `/ascii-aurora-christmas` and `/ascii-aurora-restore`.
 3. Rolls for snow: in a cold month where the person is, a 30% chance, decided
    once for the session.
@@ -66,6 +67,9 @@ The backdrop's render hook then draws the sky:
 `<Shader module="./aurora-sky.ts"><Svg source=… /></Shader>`. The SVG is the
 still sky in one of four states (plain, Christmas, snow, or both), all built
 once when the module loads. The shader gets one value, `snow`, set to 1 or 0.
+When the person keeps the sky still (`/ascii-aurora-sky still`, or the
+right-click menu), the hook draws the `Svg` alone, with no shader, so the
+graphics chip has next to nothing to do.
 
 Reading the clock can fail where there's no clock. `now()` catches that and
 treats it as "no snow, no lights", so the theme is never left unset.

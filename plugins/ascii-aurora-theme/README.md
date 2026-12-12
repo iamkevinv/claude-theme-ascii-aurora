@@ -28,6 +28,11 @@ ignore them.
   forest along the near one.
 - **Still where it should be.** With reduced motion turned on, or on the
   mobile app, the still sky shows on its own.
+- **Still when you'd rather.** The moving sky keeps your Mac's graphics chip
+  busy. To spare it, run `/ascii-aurora-sky still`, or right-click and choose
+  **Sky: keep it still**. The still sky then shows on its own, in this
+  session and later ones. See "What the moving
+  sky costs", below.
 
 ## Light and dark mode
 
@@ -74,10 +79,39 @@ Off until you press the speaker in the session's title bar.
 | `/ascii-aurora-snow` | Lets it snow, or stops it, for the rest of the session, whatever the season. Add `on` or `off` to set it, or leave it off to switch. |
 | `/ascii-aurora-christmas` | Hangs the Christmas lights, or takes them down, for the rest of the session, whatever the date. Add `on` or `off`, or leave it off to switch. |
 | `/ascii-aurora-wind` | Switches the wind between steady and gusty. Add `steady` or `gusty` to pick one. |
+| `/ascii-aurora-sky` | Keeps the sky still, or lets it move again, in this session and later ones. Add `still` or `moving`, or leave it off to switch. |
 | `/ascii-aurora-restore` | Brings the sky back if the app has stopped drawing it. See "If the sky goes missing", below. |
 
-You can also switch the wind by right-clicking an empty part of the
-conversation and choosing **Wind: make it gusty / steady**.
+You can also right-click an empty part of the conversation and choose
+**Wind: make it gusty / steady**, or **Sky: keep it still / let it move**.
+
+## What the moving sky costs
+
+The moving sky is drawn by your Mac's graphics chip, 30 times a second.
+
+These figures are a worst case for the screen they were measured on: the
+Claude window filled the whole screen, so the sky was as big as it gets
+there. They come from a Mac mini with an M4 Pro chip and a 2560 × 1440
+screen, with the app otherwise idle, each averaged over a minute:
+
+| | Sky moving | Sky still |
+| --- | --- | --- |
+| Time the GPU spent drawing for Claude | 26% | under 1% |
+| Claude's CPU use | 29% of one core | 2% of one core |
+| Claude's Energy Impact in Activity Monitor | 28 | 2 |
+
+The GPU row is time, not capacity: how much of the time the GPU was busy
+drawing for Claude, with all its cores. It doesn't say how hard the GPU
+worked while busy.
+
+A smaller window should cost less.
+
+If you need that performance back, keep the sky still: run
+`/ascii-aurora-sky still`, or right-click an empty part of the conversation
+and choose **Sky: keep it still**. It stays still in later sessions too,
+until you run `/ascii-aurora-sky moving`. Turning on **Reduce motion** in
+System Settings → Accessibility → Display keeps it still as well, along with
+motion in other apps.
 
 ## If the sky goes missing
 
@@ -110,8 +144,9 @@ fetches nothing.
   the seasonal effects. The time zone and month decide whether snow can fall,
   and the date decides when the Christmas lights go up. Neither leaves your
   computer.
-- **Your wind setting:** it remembers one thing, steady or gusty wind, in
-  Claude Code's own storage for the plugin, on your computer.
+- **Your settings:** it remembers two things, steady or gusty wind and a
+  moving or still sky, in Claude Code's own storage for the plugin, on your
+  computer.
 - **Sound** is made by the Claude app from the notes the theme describes, with
   no audio files and no downloads.
 - **The sky** is drawn from the theme's own files, by the app.
@@ -123,10 +158,11 @@ It hooks only these, and changes nothing else:
 
 - **Session start:** sets the theme (colours, message styles, sound and the
   sky), rolls for snow, and starts the 10-minute Christmas check.
-- **Its own four commands:** it answers `/ascii-aurora-snow`,
-  `/ascii-aurora-christmas`, `/ascii-aurora-wind` and
+- **Its own five commands:** it answers `/ascii-aurora-snow`,
+  `/ascii-aurora-christmas`, `/ascii-aurora-wind`, `/ascii-aurora-sky` and
   `/ascii-aurora-restore`, and no other command.
-- **The right-click menu** on the conversation: it adds the wind row.
+- **The right-click menu** on the conversation: it adds the wind and sky
+  rows.
 - **The backdrop:** it draws the sky behind the conversation.
 
 ## Licence

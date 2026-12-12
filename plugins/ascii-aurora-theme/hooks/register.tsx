@@ -218,6 +218,25 @@ const BASE: ThemeSetArgs = { colors: COLORS }
 // /ascii-aurora-restore has swapped it this session.
 const shown = { scene: SCENE }
 
+// Whether the sky moves. The moving sky keeps the graphics chip busy, so
+// anyone can keep it still: the picture alone, with no shader. Unlike snow
+// and lights, the choice is remembered for later sessions.
+type SkyMotion = 'moving' | 'still'
+
+const isSkyMotion = (value: unknown): value is SkyMotion => value === 'moving' || value === 'still'
+
+const motion = { sky: 'moving' as SkyMotion }
+
+async function setSky($: EngineInterface, sky: SkyMotion) {
+  motion.sky = sky
+  try {
+    await $.store.set('sky', sky)
+  } catch {
+    // Remembering is a nicety: the choice still holds for this session.
+  }
+  $.ui.invalidate('ui.render')
+}
+
 // A fade between spells: this many steps, this far apart, so 30 to 48
 // seconds of slow swell or ebb, eased at both ends. The app also
 // cross-fades each change of sound, which smooths the steps.
@@ -377,18 +396,27 @@ export const register: Register = on => {
       $.ui.toast(unpainted)
     }
 
+    motion.sky = 'moving'
     try {
-      const stored = await $.store.get('wind')
-      if (isWindMode(stored)) {
-        weather.mode = stored
+      const wind = await $.store.get('wind')
+      if (isWindMode(wind)) {
+        weather.mode = wind
+      }
+      const sky = await $.store.get('sky')
+      if (isSkyMotion(sky)) {
+        motion.sky = sky
       }
     } catch {
-      // No store: steady wind, the default.
+      // No store: steady wind and a moving sky, the defaults.
     }
 
     await $.command.register({
       name: 'ascii-aurora-wind',
       description: 'ASCII Aurora sound: switch the wind between steady and gusty (or name one)',
+    })
+    await $.command.register({
+      name: 'ascii-aurora-sky',
+      description: 'ASCII Aurora: keep the sky still, or let it move (still or moving)',
     })
     await $.command.register({
       name: 'ascii-aurora-snow',
@@ -450,6 +478,25 @@ export const register: Register = on => {
         weather.mode === 'gusty'
           ? 'Wind is now gusty: it rises and dies away to almost nothing, in spells of random length.'
           : 'Wind is now steady.',
+    }
+  })
+
+  on('command.run', { command: 'ascii-aurora-sky' }, async ($, e) => {
+    const asked = e.args.trim().toLowerCase()
+
+    if (asked !== '' && !isSkyMotion(asked)) {
+      return {
+        text: `The sky is ${motion.sky}. Use /ascii-aurora-sky still, /ascii-aurora-sky moving, or /ascii-aurora-sky alone to switch.`,
+      }
+    }
+
+    await setSky($, asked === '' ? (motion.sky === 'moving' ? 'still' : 'moving') : asked)
+
+    return {
+      text:
+        motion.sky === 'still'
+          ? 'The sky is now still, in this session and later ones. Only its picture is drawn, which costs next to nothing.'
+          : 'The sky is moving again, in this session and later ones. With reduced motion turned on, it stays still.',
     }
   })
 
@@ -520,20 +567,30 @@ export const register: Register = on => {
   on('ui.render', { component: 'ContextMenu' }, async ($, e, next) => {
     const below = await next(e)
 
-    if (!weather.hasSound || e.props.link !== undefined || e.props.selection !== undefined || e.props.code !== undefined) {
+    if (e.props.link !== undefined || e.props.selection !== undefined || e.props.code !== undefined) {
       return below
     }
 
     const { Box, Button, Text } = $.ui.resolve(e)
-    const other: WindMode = weather.mode === 'steady' ? 'gusty' : 'steady'
+    const otherWind: WindMode = weather.mode === 'steady' ? 'gusty' : 'steady'
+    const otherSky: SkyMotion = motion.sky === 'moving' ? 'still' : 'moving'
 
+    // The wind row only where the app takes theme sound; the sky row always.
     return (
       <Box flexDirection="column">
         {below}
-        <Button key="wind" onPress={() => setMode($, other)}>
-          {other === 'gusty' ? 'Wind: make it gusty' : 'Wind: make it steady'}{' '}
+        {weather.hasSound && (
+          <Button key="wind" onPress={() => setMode($, otherWind)}>
+            {otherWind === 'gusty' ? 'Wind: make it gusty' : 'Wind: make it steady'}{' '}
+            <Text dimColor>
+              {otherWind === 'gusty' ? 'Aurora sound: comes and goes, fading to almost nothing' : 'Aurora sound: always there'}
+            </Text>
+          </Button>
+        )}
+        <Button key="sky" onPress={() => setSky($, otherSky)}>
+          {otherSky === 'still' ? 'Sky: keep it still' : 'Sky: let it move'}{' '}
           <Text dimColor>
-            {other === 'gusty' ? 'Aurora sound: comes and goes, fading to almost nothing' : 'Aurora sound: always there'}
+            {otherSky === 'still' ? 'Aurora sky: a still picture, light on the graphics chip' : 'Aurora sky: the curtains drift and shimmer'}
           </Text>
         </Button>
       </Box>
@@ -547,18 +604,27 @@ export const register: Register = on => {
 
     const { Shader, Svg } = $.ui.resolve(e)
 
+    const picture = (
+      <Svg
+        source={sky(lightsUp(), season.snowing)}
+        alt={
+          lightsUp()
+            ? 'An ASCII-art aurora borealis over starlit ASCII mountains and pines hung with coloured Christmas lights'
+            : 'An ASCII-art aurora borealis: green, teal and violet curtains of characters over starlit ASCII mountains and pines'
+        }
+      />
+    )
+
     // The sky is a still picture, drawn once; the shader moves it on the
-    // GPU. Where no shader plays, the still sky shows on its own.
+    // GPU. Where no shader plays, or the person keeps the sky still, the
+    // picture shows on its own.
+    if (motion.sky === 'still') {
+      return picture
+    }
+
     return (
       <Shader module="./aurora-sky.ts" values={{ snow: season.snowing ? 1 : 0 }}>
-        <Svg
-          source={sky(lightsUp(), season.snowing)}
-          alt={
-            lightsUp()
-              ? 'An ASCII-art aurora borealis over starlit ASCII mountains and pines hung with coloured Christmas lights'
-              : 'An ASCII-art aurora borealis: green, teal and violet curtains of characters over starlit ASCII mountains and pines'
-          }
-        />
+        {picture}
       </Shader>
     )
   })
